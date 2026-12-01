@@ -1,1303 +1,356 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <meta name="theme-color" content="#1a1405" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#141108" />
   <title>ProgrammDuck</title>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <!-- Подключаем Tailwind CSS для быстрой и адаптивной верстки -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Подключаем чистые и современные шрифты Inter и JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg: #1a1405;
-      --surface: #241b08;
-      --border: #3a2b0d;
-      --accent: #ffd54f;
-      --accent-strong: #ffb300;
-      --text: #fff8e1;
-      --muted: #c6a94a;
-    }
-
-    /* === CUSTOM CURSOR === */
-    html, body {
-      cursor: url('Sources/Cursor.png') 16 16, default;
-    }
-
-    a, button, input, select, textarea, [role="button"], .tag, .proxy-value, .intro-btn, .mute-toggle-btn, .card-toggle-btn, #volumeSlider {
-      cursor: url('Sources/Cursor.png') 16 16, pointer !important;
-    }
-
-    body {
-      background: #140f04; /* fallback while video loads */
-      color: var(--text);
-      font-family: 'JetBrains Mono', monospace;
-      min-height: 100vh;
-      min-height: 100dvh; /* dynamic viewport for mobile */
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 5.5rem 1rem 3rem 1rem;
-      gap: 1.5rem; /* Gap between three-column grid and bottom phrase card */
-      animation: fadeIn 1s ease;
-      overflow-x: hidden;
-      position: relative;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* === Background video === */
-    #bg-video {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: -3;
-      filter: brightness(0.55) saturate(1.1);
-      transition: filter 1s ease;
-    }
-
-    .video-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: -2;
-      background: radial-gradient(circle at top, rgba(42,32,10,0.55) 0%, rgba(20,15,4,0.75) 100%);
-      pointer-events: none;
-    }
-
-    /* === INTRO OVERLAY (CLICK TO ENTER) === */
-    #intro-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(20, 15, 4, 0.96);
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: opacity 0.6s ease, visibility 0.6s ease;
-      backdrop-filter: blur(15px);
-      -webkit-backdrop-filter: blur(15px);
-    }
-
-    #intro-overlay.fade-out {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .intro-btn {
-      font-family: 'Syne', sans-serif;
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: var(--accent);
-      background: rgba(36, 27, 8, 0.8);
-      border: 2px dashed var(--border);
-      padding: 1.5rem 3rem;
-      border-radius: 16px;
-      transition: all 0.3s ease;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      box-shadow: 0 0 30px rgba(255, 213, 79, 0.15);
-      animation: pulse 2s infinite ease-in-out;
-      text-align: center;
-      user-select: none;
-    }
-
-    .intro-btn:hover {
-      border-color: var(--accent);
-      background: rgba(255, 213, 79, 0.15);
-      box-shadow: 0 0 40px rgba(255, 213, 79, 0.3);
-      transform: scale(1.05);
-    }
-
-    .intro-hint {
-      margin-top: 1.2rem;
-      font-size: 0.75rem;
-      color: var(--muted);
-      letter-spacing: 1px;
-      opacity: 0.8;
-      text-transform: uppercase;
-      user-select: none;
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(255, 213, 79, 0.1); }
-      50% { transform: scale(1.03); box-shadow: 0 0 45px rgba(255, 213, 79, 0.25); }
-    }
-
-    /* === STREAMING_CHUNK: Styling the controls container and audio interface... === */
-    .controls-container {
-      position: fixed;
-      top: 1.25rem;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 20;
-      display: flex;
-      gap: 0.6rem;
-      align-items: center;
-    }
-
-    .card-toggle-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--accent);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
-      padding: 0.55rem 1.1rem;
-      border-radius: 999px;
-      transition: 0.25s ease;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      box-shadow: 0 0 20px rgba(255, 193, 7, 0.12);
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .card-toggle-btn:hover {
-      border-color: var(--accent);
-      background: rgba(255, 213, 79, 0.08);
-    }
-
-    .card-toggle-btn:active {
-      transform: scale(0.96);
-    }
-
-    .volume-container {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 0.45rem 0.9rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      box-shadow: 0 0 20px rgba(255, 193, 7, 0.12);
-    }
-
-    .mute-toggle-btn {
-      background: none;
-      border: none;
-      box-shadow: none;
-      padding: 0;
-      font-size: 0.9rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.2s ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .mute-toggle-btn:active {
-      transform: scale(0.85);
-    }
-
-    #volumeSlider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 70px;
-      height: 4px;
-      background: var(--border);
-      border-radius: 2px;
-      outline: none;
-    }
-
-    #volumeSlider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px rgba(255, 213, 79, 0.8);
-      transition: transform 0.1s ease;
-    }
-
-    #volumeSlider::-webkit-slider-thumb:hover {
-      transform: scale(1.2);
-    }
-
-    #volumeSlider::-moz-range-thumb {
-      width: 12px;
-      height: 12px;
-      border: none;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px rgba(255, 213, 79, 0.8);
-      transition: transform 0.1s ease;
-    }
-
-    #volumeSlider::-moz-range-thumb:hover {
-      transform: scale(1.2);
-    }
-
-    /* === AUTHORSHIP TEMPLATES === */
-    .authorship-left, .authorship-right {
-      position: fixed;
-      top: 1.4rem;
-      font-size: 0.65rem;
-      color: var(--muted);
-      opacity: 0.5;
-      transition: opacity 0.3s ease, color 0.3s ease;
-      z-index: 25;
-      font-family: 'JetBrains Mono', monospace;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      user-select: none;
-    }
-
-    .authorship-left { left: 1.5rem; }
-    .authorship-right { right: 1.5rem; }
-
-    .authorship-left:hover, .authorship-right:hover {
-      opacity: 1;
-      color: var(--accent);
-    }
-
-    .authorship-link {
-      color: inherit;
-      text-decoration: none;
-      border-bottom: 1px dashed transparent;
-      transition: border-color 0.2s;
-    }
-
-    .authorship-link:hover { border-color: var(--accent); }
-
-    /* === STREAMING_CHUNK: Constructing the layout columns & general cards with CSS flexbox order... === */
-    /* === MULTI-COLUMN LAYOUT === */
-    .layout {
-      display: flex;
-      flex-direction: row;
-      flex-wrap: nowrap;
-      align-items: flex-start;
-      justify-content: center;
-      gap: 1.5rem;
-      z-index: 1;
-      width: 100%;
-      max-width: 1240px;
-      margin: 0 auto;
-      position: relative;
-      /* Плавный переход при скрытии/показе */
-      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease, filter 1s ease;
-    }
-
-    /* Скрываем контент размытием до захода на сайт */
-    .content-blur-state {
-      filter: blur(15px);
-      pointer-events: none;
-    }
-
-    .content-ready-state {
-      filter: none;
-      pointer-events: auto;
-    }
-
-    /* Анимация скрытия всего макета */
-    .layout.layout-hidden, .bottom-container.layout-hidden {
-      opacity: 0;
-      transform: scale(0.9) translateY(20px) !important;
-      pointer-events: none;
-    }
-
-    /* === UNIFIED CARD DESIGN === */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 2.2rem 1.8rem;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 0 40px rgba(255, 193, 7, 0.12);
-      animation: cardPop 0.8s ease;
-      transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s ease;
-    }
-
-    /* Располагаем основную карточку посередине на десктопе с помощью flex order */
-    #socialCard {
-      flex: 1 1 340px;
-      max-width: 380px;
-      order: 1;
-    }
-
-    #mainCard {
-      flex: 1.2 1 420px;
-      max-width: 440px;
-      order: 2;
-    }
-
-    #platformsCard {
-      flex: 1 1 340px;
-      max-width: 380px;
-      order: 3;
-    }
-
-    @keyframes cardPop {
-      from { transform: scale(0.96); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    /* Заголовки для вынесенных колонок */
-    .card-header-title {
-      font-family: 'Syne', sans-serif;
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--accent);
-      text-shadow: 0 0 8px rgba(255, 213, 79, 0.4);
-      margin-bottom: 1.5rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      border-bottom: 1px dashed var(--border);
-      padding-bottom: 0.75rem;
-    }
-
-    .avatar-wrap {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 1.25rem;
-    }
-
-    .avatar-wrap img {
-      width: 95px;
-      height: 95px;
-      border-radius: 50%;
-      border: 3px solid var(--accent);
-      object-fit: cover;
-      transition: transform 0.3s ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .avatar-wrap img:hover {
-      transform: rotate(5deg) scale(1.05);
-    }
-
-    .avatar-wrap img:active {
-      transform: scale(0.95);
-    }
-
-    .name {
-      font-family: 'Syne', sans-serif;
-      font-size: 1.6rem;
-      font-weight: 800;
-      text-align: center;
-    }
-
-    .name span {
-      color: var(--accent);
-      text-shadow: 0 0 8px rgba(255, 213, 79, 0.6);
-    }
-
-    .email-link {
-      color: var(--accent);
-      text-decoration: none;
-      transition: opacity 0.2s ease;
-    }
-
-    .email-link:hover {
-      opacity: 0.7;
-      text-decoration: underline;
-    }
-
-    .email-link:active {
-      opacity: 0.5;
-    }
-
-    .bio {
-      font-size: 0.8rem;
-      color: var(--muted);
-      text-align: center;
-      margin-top: 0.5rem;
-      line-height: 1.6;
-    }
-
-    /* === STREAMING_CHUNK: Styling layout badges, tag lists and link items... === */
-    /* === ABOUT ME BADGE === */
-    .about-badge {
-      background: linear-gradient(135deg, rgba(255,213,79,0.08) 0%, rgba(255,213,79,0.01) 100%);
-      border: 1px solid rgba(255, 213, 79, 0.15);
-      border-left: 4px solid var(--accent);
-      border-radius: 12px;
-      padding: 1.2rem;
-      margin: 1.5rem 0;
-      position: relative;
-      text-align: left;
-      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-    }
-
-    .about-badge:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(255, 213, 79, 0.12);
-      border-color: rgba(255, 213, 79, 0.3);
-    }
-
-    .about-badge-title {
-      font-family: 'Syne', sans-serif;
-      font-weight: 800;
-      font-size: 0.9rem;
-      color: var(--accent);
-      margin-bottom: 0.5rem;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .about-badge-text {
-      font-size: 0.78rem;
-      color: var(--text);
-      line-height: 1.6;
-      opacity: 0.9;
-    }
-
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      justify-content: center;
-      margin: 1rem 0 1.5rem;
-    }
-
-    .tag {
-      background: rgba(255, 213, 79, 0.1);
-      border: 1px solid rgba(255, 213, 79, 0.4);
-      color: var(--accent);
-      font-size: 0.68rem;
-      padding: 0.25rem 0.6rem;
-      border-radius: 999px;
-      text-transform: uppercase;
-      transition: 0.3s ease;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
-    .tag:hover {
-      background: var(--accent);
-      color: #000;
-    }
-
-    .tag:active {
-      background: var(--accent);
-      color: #000;
-      transform: scale(0.95);
-    }
-
-    .section-title {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin: 1.5rem 0 0.5rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    .links {
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-    }
-
-    .link-item {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 0.85rem 1rem;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      text-decoration: none;
-      color: var(--text);
-      font-size: 0.82rem;
-      background: rgba(255,255,255,0.02);
-      transition: 0.25s ease;
-      position: relative;
-      overflow: hidden;
-      -webkit-tap-highlight-color: transparent;
-      -webkit-touch-callout: none;
-    }
-
-    .link-item::before {
-      content: '';
-      position: absolute;
-      left: -100%;
-      top: 0;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(120deg, transparent, rgba(255,213,79,0.15), transparent);
-      transition: 0.5s;
-    }
-
-    .link-item:hover::before {
-      left: 100%;
-    }
-
-    .link-item:hover {
-      border-color: var(--accent);
-      transform: translateX(6px);
-    }
-
-    .link-item:active {
-      border-color: var(--accent);
-      background: rgba(255, 213, 79, 0.08);
-      transform: scale(0.98);
-    }
-
-    .link-item img {
-      width: 22px;
-      height: 22px;
-      object-fit: contain;
-      flex-shrink: 0;
-    }
-
-    .link-label { flex: 1; }
-
-    .link-handle {
-      color: var(--accent);
-      font-size: 0.72rem;
-      text-align: right;
-      word-break: break-all;
-    }
-
-    .donate {
-      border-color: var(--accent-strong);
-    }
-
-    .donate:hover {
-      background: rgba(255,179,0,0.1);
-    }
-
-    .footer {
-      margin-top: 1.5rem;
-      text-align: center;
-      font-size: 0.65rem;
-      color: var(--border);
-    }
-
-    /* === STREAMING_CHUNK: Styling the new bottom phrase card... === */
-    /* === BOTTOM PHRASE CARD & CONTAINER === */
-    .bottom-container {
-      width: 100%;
-      max-width: 1240px;
-      margin: 0 auto;
-      z-index: 1;
-      position: relative;
-      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease, filter 1s ease;
-    }
-
-    #phraseCard {
-      width: 100%;
-      text-align: center;
-      padding: 2.2rem 2rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .quote-icon {
-      font-family: 'Syne', sans-serif;
-      font-size: 3rem;
-      line-height: 1;
-      color: var(--accent);
-      opacity: 0.25;
-      margin-bottom: -0.3rem;
-      user-select: none;
-      text-shadow: 0 0 10px rgba(255, 213, 79, 0.3);
-    }
-
-    .quote-text {
-      font-size: 1.1rem;
-      line-height: 1.6;
-      color: var(--text);
-      font-weight: 400;
-      max-width: 850px;
-      margin-bottom: 0.8rem;
-      font-style: italic;
-    }
-
-    .quote-author {
-      font-size: 0.75rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      font-style: normal;
-    }
-
-    /* === Animated Background glow blobs === */
-    body::before,
-    body::after {
-      content: '';
-      position: fixed;
-      width: 400px;
-      height: 400px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255,213,79,0.2) 0%, rgba(255,179,0,0.1) 40%, transparent 70%);
-      filter: blur(60px);
-      z-index: -1;
-      animation: float 18s infinite alternate ease-in-out;
-    }
-
-    body::before {
-      top: -100px;
-      left: -100px;
-    }
-
-    body::after {
-      bottom: -120px;
-      right: -120px;
-      animation-delay: 4s;
-    }
-
-    @keyframes float {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(80px, 60px) scale(1.1); }
-      100% { transform: translate(-60px, -40px) scale(0.95); }
-    }
-
-    /* === Canvas particles === */
-    #particles {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    /* =======================================
-       STREAMING_CHUNK: Adding mobile responsive layouts and tablet media queries...
-       ======================================= */
-    
-    /* Средние экраны и Планшеты (1024px - 1100px) */
-    @media (max-width: 1100px) {
-      .layout {
-        flex-wrap: wrap;
-        max-width: 840px;
-        justify-content: center;
-      }
-
-      .bottom-container {
-        max-width: 840px;
-      }
-      
-      #mainCard {
-        flex: 1 1 100%;
-        max-width: 100%;
-        order: 1; /* На средних экранах главная карточка идет первой сверху */
-      }
-
-      #socialCard {
-        flex: 1 1 calc(50% - 0.75rem);
-        max-width: calc(50% - 0.75rem);
-        order: 2;
-      }
-
-      #platformsCard {
-        flex: 1 1 calc(50% - 0.75rem);
-        max-width: calc(50% - 0.75rem);
-        order: 3;
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            duckBg: '#120f07',
+            duckCard: '#1c170b',
+            duckBorder: '#332912',
+            duckAccent: '#ffd54f',
+            duckAccentHover: '#ffb300',
+            duckText: '#fff8e1',
+            duckMuted: '#bfa867'
+          }
+        }
       }
     }
-
-    /* Стандартный мобильный вид (max-width: 768px) */
-    @media (max-width: 768px) {
-      body {
-        padding: 5rem 0.75rem 5rem 0.75rem;
-        align-items: flex-start;
-        gap: 1.25rem;
-      }
-
-      .layout, .bottom-container {
-        max-width: 440px;
-      }
-
-      .layout {
-        flex-direction: column;
-        align-items: center;
-        gap: 1.25rem;
-      }
-
-      #mainCard, #socialCard, #platformsCard {
-        flex: 1 1 100%;
-        width: 100%;
-        max-width: 100%;
-      }
-
-      #mainCard {
-        order: 1;
-      }
-
-      #socialCard {
-        order: 2;
-      }
-
-      #platformsCard {
-        order: 3;
-      }
-
-      #phraseCard {
-        padding: 1.8rem 1.5rem;
-      }
-
-      .quote-text {
-        font-size: 0.95rem;
-      }
-
-      .controls-container {
-        top: 0.75rem;
-        width: calc(100% - 1.5rem);
-        justify-content: center;
-      }
-
-      .card-toggle-btn {
-        font-size: 0.68rem;
-        padding: 0.45rem 0.8rem;
-      }
-
-      .volume-container {
-        padding: 0.35rem 0.7rem;
-      }
-
-      #volumeSlider {
-        width: 60px;
-      }
-
-      .link-item {
-        padding: 0.9rem 1rem;
-        gap: 0.65rem;
-      }
-
-      .link-item:hover {
-        transform: none;
-      }
-
-      .link-item:active {
-        transform: scale(0.98);
-      }
-
-      /* Отключаем параллакс перемещения на смартфонах */
-      .card {
-        transform: none !important;
-      }
-
-      .authorship-left, .authorship-right {
-        top: auto;
-        bottom: 1rem;
-        font-size: 0.6rem;
-      }
-
-      .authorship-left { left: 1rem; }
-      .authorship-right { right: 1rem; }
-    }
-
-    /* Маленькие телефоны (< 360px) */
-    @media (max-width: 359px) {
-      .card {
-        padding: 1.75rem 1.25rem;
-        border-radius: 16px;
-      }
-
-      .name { font-size: 1.35rem; }
-      .avatar-wrap img { width: 80px; height: 80px; }
-
-      .link-item {
-        font-size: 0.76rem;
-        padding: 0.75rem 0.85rem;
-        gap: 0.6rem;
-      }
-
-      .link-handle { font-size: 0.65rem; }
-      .tags { gap: 0.35rem; }
-      .tag { font-size: 0.62rem; padding: 0.2rem 0.5rem; }
-      .about-badge { padding: 1rem; }
-      #phraseCard { padding: 1.5rem 1.1rem; }
-      .quote-text { font-size: 0.85rem; }
-    }
-
-    /* Пейзажный (альбомный) режим на смартфонах */
-    @media (max-height: 600px) and (orientation: landscape) {
-      body {
-        padding: 5rem 1rem 1rem 1rem;
-        align-items: flex-start;
-      }
-
-      .layout, .bottom-container {
-        max-width: 440px;
-      }
-
-      .layout {
-        flex-direction: column;
-        align-items: center;
-      }
-
-      .card {
-        padding: 1.5rem;
-      }
-
-      .avatar-wrap { margin-bottom: 0.75rem; }
-      .avatar-wrap img { width: 70px; height: 70px; }
-      .name { font-size: 1.3rem; }
-      .tags { margin: 0.75rem 0 1rem; }
-      .section-title { margin: 0.75rem 0 0.4rem; }
-      .links { gap: 0.45rem; }
-      .link-item { padding: 0.65rem 0.85rem; }
-    }
-
-    /* Reduce motion */
-    @media (prefers-reduced-motion: reduce) {
-      body, .card, .avatar-wrap img, .link-item, .tag, .about-badge {
-        animation: none !important;
-        transition: none !important;
-      }
-      body::before, body::after {
-        animation: none !important;
-      }
-    }
-  </style>
+  </script>
 </head>
-<body>
-  <!-- AUTHORSHIP CORNER LABELS -->
-  <div class="authorship-left">
-    <span>Design: <a href="https://github.com/ProgrammDuck" target="_blank" class="authorship-link">ProgrammDuck</a></span>
-  </div>
-  <div class="authorship-right">
-    <span>Cursor: <a href="https://www.flaticon.com/ru/free-icon/space_13706510?term=%D0%B7%D0%B2%D0%B5%D0%B7%D0%B4%D0%B0&page=1&position=6&origin=search&related_id=13706510" target="_blank" class="authorship-link">flaticon.com</a></span>
+<body class="bg-duckBg text-duckText font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-duckAccent selection:text-duckBg">
+
+  <!-- Уведомление о копировании (вместо тяжелых модальных окон и alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-duckAccent text-duckBg font-semibold text-sm px-4 py-2.5 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-200 pointer-events-none flex items-center gap-2">
+    <span>✅</span>
+    <span id="toast-text">Скопировано!</span>
   </div>
 
-  <!-- Click to Enter Screen -->
-  <div id="intro-overlay" onclick="enterSite()">
-    <div class="intro-btn">
-      Click to Enter...
+  <!-- Верхняя панель навигации и управления звуком (легкая, без blur) -->
+  <header class="w-full border-b border-duckBorder bg-duckCard/90 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 font-mono text-sm font-semibold">
+        <span class="text-duckAccent">●</span>
+        <span>ProgrammDuck</span>
+      </div>
+
+      <!-- Компактный аудиоплеер (работает без тяжелого intro-экрана) -->
+      <div class="flex items-center gap-3 bg-duckBg border border-duckBorder px-3 py-1.5 rounded-full">
+        <button id="audioBtn" onclick="toggleAudio()" class="text-xs font-mono text-duckAccent hover:text-duckAccentHover flex items-center gap-1.5 focus:outline-none">
+          <span id="audioIcon">🔇</span>
+          <span id="audioLabel" class="hidden sm:inline">Фоновый звук</span>
+        </button>
+        <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.4" oninput="changeVolume(this.value)" 
+               class="w-16 sm:w-20 h-1 bg-duckBorder rounded-lg appearance-none cursor-pointer accent-duckAccent" title="Громкость">
+      </div>
     </div>
-  </div>
+  </header>
 
-  <!-- Background video (src dynamically set via JS) -->
-  <video id="bg-video" class="content-blur-state" muted loop playsinline preload="auto">
-    <source src="" type="video/mp4">
-  </video>
-  <div class="video-overlay"></div>
+  <!-- Основной контент -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-8 sm:py-12 space-y-6">
 
-  <!-- CONTROLS -->
-  <div class="controls-container">
-    <button id="cardToggleBtn" class="card-toggle-btn" onclick="toggleCard()">
-      🙈 <span id="cardToggleLabel">Скрыть карточки</span>
-    </button>
-    <div class="volume-container">
-      <button id="soundToggleBtn" class="mute-toggle-btn" onclick="toggleMute()" title="Вкл/Выкл звук">
-        🔇
-      </button>
-      <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.5" oninput="changeVolume(this.value)">
-    </div>
-  </div>
-
-  <div class="layout content-blur-state" id="layoutContainer">
-    
-    <!-- ======================================= -->
-    <!-- COLUMN 1: MAIN MENU                     -->
-    <!-- ======================================= -->
-    <div class="card" id="mainCard">
-
-      <div class="avatar-wrap">
-        <img src="Sources/avatar.jpg" alt="ProgrammDuck avatar" />
+    <!-- Секция 1: Профиль и About Me -->
+    <section class="bg-duckCard border border-duckBorder rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center md:items-start gap-6 shadow-sm">
+      <!-- Аватар с надежным фоллбэком -->
+      <div class="shrink-0">
+        <img 
+          src="Sources/avatar.jpg" 
+          onerror="this.onerror=null; this.src='https://placehold.co/120x120/241b08/ffd54f?text=PD';" 
+          alt="ProgrammDuck Avatar" 
+          class="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-duckAccent object-cover"
+        />
       </div>
 
-      <div class="name">Programm<span>Duck</span></div>
-      <div class="bio">
-        Hi! I'm Ilya.<br/>
-      </div>
+      <!-- Информация об авторе -->
+      <div class="flex-grow text-center md:text-left space-y-4 w-full">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Programm<span class="text-duckAccent">Duck</span>
+            </h1>
+            <p class="text-duckMuted font-mono text-sm mt-0.5">Hi! I'm Ilya.</p>
+          </div>
 
-      <div class="tags">
-        <span class="tag">Python</span>
-        <span class="tag">C#</span>
-        <span class="tag">Luau</span>
-        <span class="tag">Discord Bots</span>
-        <span class="tag">SysAdmin</span>
-      </div>
-
-      <!-- ABOUT ME BADGE -->
-      <div class="about-badge">
-        <div class="about-badge-title">
-          ✨ About me
+          <!-- Кнопка доната вынесена на видное место -->
+          <a href="https://www.donationalerts.com/r/ProgrammDuck" target="_blank" rel="noopener" 
+             class="inline-flex items-center justify-center gap-2 bg-duckAccent hover:bg-duckAccentHover text-duckBg font-bold text-sm px-5 py-2.5 rounded-xl transition-colors self-center md:self-auto">
+            <img src="Sources/DA.svg" onerror="this.style.display='none'" alt="" class="w-4 h-4 object-contain" />
+            <span>💛 Support / Donate</span>
+          </a>
         </div>
-        <div class="about-badge-text">
-          Я увлекаюсь программированием. Моя основная ОС - Windows. Мой главный инструмент для организации информации - Obsidian.
+
+        <!-- Теги навыков -->
+        <div class="flex flex-wrap justify-center md:justify-start gap-2">
+          <span class="px-3 py-1 text-xs font-mono bg-duckBg border border-duckBorder text-duckAccent rounded-lg">Python</span>
+          <span class="px-3 py-1 text-xs font-mono bg-duckBg border border-duckBorder text-duckAccent rounded-lg">C#</span>
+          <span class="px-3 py-1 text-xs font-mono bg-duckBg border border-duckBorder text-duckAccent rounded-lg">Luau</span>
+          <span class="px-3 py-1 text-xs font-mono bg-duckBg border border-duckBorder text-duckAccent rounded-lg">Discord Bots</span>
+          <span class="px-3 py-1 text-xs font-mono bg-duckBg border border-duckBorder text-duckAccent rounded-lg">SysAdmin</span>
+        </div>
+
+        <!-- Блок About Me -->
+        <div class="bg-duckBg/70 border-l-4 border-duckAccent rounded-r-xl p-4 text-left">
+          <h2 class="text-xs font-mono uppercase tracking-wider text-duckAccent font-semibold mb-1">✨ About me</h2>
+          <p class="text-sm text-duckText/90 leading-relaxed">
+            Я увлекаюсь программированием. Моя основная ОС - Windows. Мой главный инструмент для организации информации - Obsidian.
+          </p>
         </div>
       </div>
+    </section>
 
-      <!-- SUPPORT SECTION -->
-      <div class="section-title">💛 Support</div>
-      <div class="links">
-        <a class="link-item donate" href="https://www.donationalerts.com/r/ProgrammDuck" target="_blank" rel="noopener">
-          <img src="Sources/DA.svg" alt="Donation" />
-          <span class="link-label">Donation</span>
-          <span class="link-handle">DonationAlerts</span>
-        </a>
-      </div>
-
-      <div class="footer">© ProgrammDuck - 2026</div>
-    </div><!-- /mainCard -->
-
-
-    <!-- ======================================= -->
-    <!-- COLUMN 2: SOCIAL                        -->
-    <!-- ======================================= -->
-    <div class="card" id="socialCard">
-      <div class="card-header-title">💬 Social</div>
+    <!-- Секция 2: Две колонки ссылок (Social & Platforms) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       
-      <div class="links">
-        <a class="link-item" href="https://discord.com/users/ProgrammDuck" target="_blank" rel="noopener">
-          <img src="Sources/discord.png" alt="Discord" />
-          <span class="link-label">Discord</span>
-          <span class="link-handle">ProgrammDuck</span>
-        </a>
-
-        <a class="link-item" href="https://t.me/ProgrammDuck" target="_blank" rel="noopener">
-          <img src="Sources/telegram.png" alt="Telegram" />
-          <span class="link-label">Telegram</span>
-          <span class="link-handle">@ProgrammDuck</span>
-        </a>
-
-        <a class="link-item" href="https://steamcommunity.com/profiles/76561199568743099/" target="_blank" rel="noopener">
-          <img src="Sources/steam.png" alt="Steam" />
-          <span class="link-label">Steam</span>
-          <span class="link-handle">ProgrammDuck</span>
-        </a>
-
-        <div class="link-item">
-          <img src="Sources/gmail.png" alt="Email" />
-          <span class="link-label">Email</span>
-          <span class="link-handle">
-            <a href="mailto:ProgrammDuck@yandex.ru" class="email-link">
-              ProgrammDuck@yandex.ru
-            </a><br>
-            <a href="mailto:ProgrammDuck@xyecoc.com" class="email-link">
-              ProgrammDuck@xyecoc.com
+      <!-- Колонка Social -->
+      <section class="bg-duckCard border border-duckBorder rounded-2xl p-6 flex flex-col justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-duckAccent flex items-center gap-2 pb-3 mb-4 border-b border-duckBorder">
+            <span>💬</span> Social
+          </h2>
+          
+          <div class="space-y-2.5">
+            <!-- Discord -->
+            <a href="https://discord.com/users/ProgrammDuck" target="_blank" rel="noopener" 
+               class="flex items-center justify-between p-3 rounded-xl bg-duckBg border border-duckBorder hover:border-duckAccent transition-colors group">
+              <div class="flex items-center gap-3">
+                <img src="Sources/discord.png" onerror="this.style.display='none'" alt="Discord" class="w-5 h-5 object-contain" />
+                <span class="text-sm font-medium">Discord</span>
+              </div>
+              <span class="text-xs font-mono text-duckMuted group-hover:text-duckAccent transition-colors">ProgrammDuck ↗</span>
             </a>
-          </span>
+
+            <!-- Telegram -->
+            <a href="https://t.me/ProgrammDuck" target="_blank" rel="noopener" 
+               class="flex items-center justify-between p-3 rounded-xl bg-duckBg border border-duckBorder hover:border-duckAccent transition-colors group">
+              <div class="flex items-center gap-3">
+                <img src="Sources/telegram.png" onerror="this.style.display='none'" alt="Telegram" class="w-5 h-5 object-contain" />
+                <span class="text-sm font-medium">Telegram</span>
+              </div>
+              <span class="text-xs font-mono text-duckMuted group-hover:text-duckAccent transition-colors">@ProgrammDuck ↗</span>
+            </a>
+
+            <!-- Steam -->
+            <a href="https://steamcommunity.com/profiles/76561199568743099/" target="_blank" rel="noopener" 
+               class="flex items-center justify-between p-3 rounded-xl bg-duckBg border border-duckBorder hover:border-duckAccent transition-colors group">
+              <div class="flex items-center gap-3">
+                <img src="Sources/steam.png" onerror="this.style.display='none'" alt="Steam" class="w-5 h-5 object-contain" />
+                <span class="text-sm font-medium">Steam</span>
+              </div>
+              <span class="text-xs font-mono text-duckMuted group-hover:text-duckAccent transition-colors">ProgrammDuck ↗</span>
+            </a>
+
+            <!-- Email с быстрым копированием по клику -->
+            <div class="p-3 rounded-xl bg-duckBg border border-duckBorder space-y-2">
+              <div class="flex items-center gap-3">
+                <img src="Sources/gmail.png" onerror="this.style.display='none'" alt="Email" class="w-5 h-5 object-contain" />
+                <span class="text-sm font-medium">Email <span class="text-xs text-duckMuted font-normal">(нажмите для копирования)</span></span>
+              </div>
+              <div class="pl-8 flex flex-col gap-1.5 font-mono text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <a href="mailto:ProgrammDuck@yandex.ru" class="text-duckAccent hover:underline truncate">ProgrammDuck@yandex.ru</a>
+                  <button onclick="copyText('ProgrammDuck@yandex.ru')" class="px-2 py-0.5 bg-duckCard border border-duckBorder hover:border-duckAccent rounded text-duckMuted hover:text-duckText transition-colors shrink-0">
+                    Копировать
+                  </button>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <a href="mailto:ProgrammDuck@xyecoc.com" class="text-duckAccent hover:underline truncate">ProgrammDuck@xyecoc.com</a>
+                  <button onclick="copyText('ProgrammDuck@xyecoc.com')" class="px-2 py-0.5 bg-duckCard border border-duckBorder hover:border-duckAccent rounded text-duckMuted hover:text-duckText transition-colors shrink-0">
+                    Копировать
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    </div><!-- /socialCard -->
+      </section>
 
+      <!-- Колонка Platforms -->
+      <section class="bg-duckCard border border-duckBorder rounded-2xl p-6 flex flex-col justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-duckAccent flex items-center gap-2 pb-3 mb-4 border-b border-duckBorder">
+            <span>🌍</span> Platforms
+          </h2>
+          
+          <div class="space-y-2.5">
+            <!-- GitHub -->
+            <a href="https://github.com/ProgrammDuck" target="_blank" rel="noopener" 
+               class="flex items-center justify-between p-3 rounded-xl bg-duckBg border border-duckBorder hover:border-duckAccent transition-colors group">
+              <div class="flex items-center gap-3">
+                <img src="Sources/github.svg" onerror="this.style.display='none'" alt="GitHub" class="w-5 h-5 object-contain" />
+                <span class="text-sm font-medium">GitHub</span>
+              </div>
+              <span class="text-xs font-mono text-duckMuted group-hover:text-duckAccent transition-colors">ProgrammDuck ↗</span>
+            </a>
 
-    <!-- ======================================= -->
-    <!-- COLUMN 3: PLATFORMS                     -->
-    <!-- ======================================= -->
-    <div class="card" id="platformsCard">
-      <div class="card-header-title">🌍 Platforms</div>
-      
-      <div class="links">
-        <a class="link-item" href="https://github.com/ProgrammDuck" target="_blank" rel="noopener">
-          <img src="Sources/github.svg" alt="GitHub" />
-          <span class="link-label">GitHub</span>
-          <span class="link-handle">ProgrammDuck</span>
-        </a>
+            <!-- Matrix (с кнопкой копирования тега, так как ссылка в оригинале была текстовым ID) -->
+            <div class="flex items-center justify-between p-3 rounded-xl bg-duckBg border border-duckBorder hover:border-duckAccent transition-colors gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <img src="Sources/matrix.png" onerror="this.style.display='none'" alt="Matrix" class="w-5 h-5 object-contain shrink-0" />
+                <span class="text-sm font-medium">Matrix</span>
+              </div>
+              <button onclick="copyText('@programmduck:matrix.org')" class="text-xs font-mono text-duckAccent hover:underline truncate text-right" title="Нажмите, чтобы скопировать Matrix ID">
+                @programmduck:matrix.org 📋
+              </button>
+            </div>
 
-        <a class="link-item" href="@programmduck:matrix.org " target="_blank" rel="noopener">
-          <img src="Sources/matrix.png" alt="Matrix" />
-          <span class="link-label">Matrix</span>
-          <span class="link-handle">@programmduck:matrix.org</span>
-        </a>
+            <!-- YouTube -->
+            <a href="https://www.youtube.com/@ProgrammDuck" target="_blank" rel="noopener" 
+               class="flex items-center justify-between p-3 rounded-xl bg-duckBg border border-duckBorder hover:border-duckAccent transition-colors group">
+              <div class="flex items-center gap-3">
+                <img src="Sources/Youtube.jpg" onerror="this.style.display='none'" alt="YouTube" class="w-5 h-5 object-contain rounded-sm" />
+                <span class="text-sm font-medium">YouTube</span>
+              </div>
+              <span class="text-xs font-mono text-duckMuted group-hover:text-duckAccent transition-colors">@ProgrammDuck ↗</span>
+            </a>
 
-        <a class="link-item" href="https://www.youtube.com/@ProgrammDuck" target="_blank" rel="noopener">
-          <img src="Sources/Youtube.jpg" alt="YouTube" />
-          <span class="link-label">YouTube</span>
-          <span class="link-handle">@ProgrammDuck</span>
-        </a>
+            <!-- Spotify -->
+            <a href="https://open.spotify.com/user/31covl5xkvrgcv7rdjmylj5salgi?si=9c97cd3726894dba" target="_blank" rel="noopener" 
+               class="flex items-center justify-between p-3 rounded-xl bg-duckBg border border-duckBorder hover:border-duckAccent transition-colors group">
+              <div class="flex items-center gap-3">
+                <img src="Sources/spotify.png" onerror="this.style.display='none'" alt="Spotify" class="w-5 h-5 object-contain" />
+                <span class="text-sm font-medium">Spotify</span>
+              </div>
+              <span class="text-xs font-mono text-duckMuted group-hover:text-duckAccent transition-colors">ProgrammDuck ↗</span>
+            </a>
+          </div>
+        </div>
+      </section>
 
-        <a class="link-item" href="https://open.spotify.com/user/31covl5xkvrgcv7rdjmylj5salgi?si=9c97cd3726894dba" target="_blank" rel="noopener">
-          <img src="Sources/spotify.png" alt="Spotify" />
-          <span class="link-label">Spotify</span>
-          <span class="link-handle">ProgrammDuck</span>
-        </a>
-      </div>
-    </div><!-- /platformsCard -->
+    </div>
 
-  </div><!-- /layoutContainer -->
-
-  <!-- ======================================= -->
-  <!-- BOTTOM SECTION: MY FAVORITE PHRASE      -->
-  <!-- ======================================= -->
-  <div class="bottom-container content-blur-state" id="bottomContainer">
-    <div class="card" id="phraseCard">
-      <div class="quote-icon">“</div>
-      
-      <!-- ==================================================== -->
-      <!-- РЕДАКТИРУЙТЕ ТЕКСТ ВАШЕЙ ФРАЗЫ И АВТОРА НИЖЕ 👇 -->
-      <!-- ==================================================== -->
-      <blockquote class="quote-text">
+    <!-- Секция 3: Цитата -->
+    <section class="bg-duckCard border border-duckBorder rounded-2xl p-6 sm:p-8 text-center">
+      <blockquote class="text-base sm:text-lg italic text-duckText/95 max-w-3xl mx-auto leading-relaxed">
         «Там правок на пять минут» - говорил я себе, но в этот момент упала база данных, а бэкапов никто не делал 💀
       </blockquote>
-      <cite class="quote-author">— Один очень умный программист</cite>
-      <!-- ==================================================== -->
-      
+      <cite class="block mt-3 text-xs font-mono uppercase tracking-widest text-duckMuted not-italic">
+        — Один очень умный программист
+      </cite>
+    </section>
+
+  </main>
+
+  <!-- Подвал с сохранением всех копирайтов и атрибуции -->
+  <footer class="border-t border-duckBorder bg-duckCard/50 py-5 px-4 mt-8">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-duckMuted">
+      <div>© ProgrammDuck - 2026</div>
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <span>Design: <a href="https://github.com/ProgrammDuck" target="_blank" rel="noopener" class="text-duckAccent hover:underline">ProgrammDuck</a></span>
+        <span>Cursor: <a href="https://www.flaticon.com/ru/free-icon/space_13706510?term=%D0%B7%D0%B2%D0%B5%D0%B7%D0%B4%D0%B0&page=1&position=6&origin=search&related_id=13706510" target="_blank" rel="noopener" class="text-duckAccent hover:underline">flaticon.com</a></span>
+      </div>
     </div>
-  </div>
+  </footer>
 
-  <canvas id="particles"></canvas>
-
-  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+  <!-- Легкий скрипт без тяжелых циклов отрисовки и параллакса -->
   <script>
     // ==========================================
-    // === НАСТРОЙКИ САЙТА (КОНФИГУРАЦИЯ) ===
+    // КОНФИГУРАЦИЯ ФОНОВОГО ЗВУКА / ВИДЕО
     // ==========================================
+    // Укажите путь к аудиофайлу или видео (используется только аудиодорожка для максимальной скорости работы)
+    const MEDIA_SRC = 'Sources/Rickrolls.mp4'; 
 
-    // 1. Укажите путь к вашему фоновому видео:
-    const VIDEO_SRC = 'Sources/Rickrolls.mp4'; 
-    //onst VIDEO_SRC = 'Sources/MyVideo.mp4'; 
+    let mediaPlayer = null;
+    let isPlaying = false;
 
-    // 2. Укажите путь к фоновому звуку:
-    // (Если оставить пустым или сделать равным VIDEO_SRC, звук будет идти из самого видео.
-    // Если указать путь/ссылку на аудиофайл — звук видео заглушится, и заиграет этот трек).
-    //const AUDIO_SRC = 'https://cdn1.deliciousoranges.com/s1/get/music/20250822/QKooK_-_Specnaz_79529390.mp3'; 
-    const AUDIO_SRC = ''
-
-    // ==========================================
-    // === ИНИЦИАЛИЗАЦИЯ ВИДЕО И ЗВУКА ===
-    // ==========================================
-    const bgVideo = document.getElementById('bg-video');
-    
-    if (bgVideo) {
-      const sourceElement = bgVideo.querySelector('source');
-      if (sourceElement) {
-        sourceElement.src = VIDEO_SRC;
-        bgVideo.load();
-      }
-    }
-
-    const useSeparateAudio = AUDIO_SRC && AUDIO_SRC !== VIDEO_SRC;
-    let bgAudio = null;
-
-    if (useSeparateAudio) {
-      bgAudio = new Audio(AUDIO_SRC);
-      bgAudio.loop = true;
-      bgAudio.preload = 'auto';
-    }
-
-    const canvas = document.getElementById('particles');
-    const ctx = canvas.getContext('2d');
-
-    let particlesArray = [];
-
-    const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth < 768;
-    const numberOfParticles = isMobile ? 35 : 80;
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-
-    class Particle {
-      constructor() {
-        this.x = Math.random() * canvas.width;
-        this.y = Math.random() * canvas.height;
-        this.size = Math.random() * 2 + 1;
-        this.speedX = (Math.random() - 0.5) * 0.5;
-        this.speedY = (Math.random() - 0.5) * 0.5;
-      }
-
-      update() {
-        this.x += this.speedX;
-        this.y += this.speedY;
-        if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
-        if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
-      }
-
-      draw() {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,213,79,0.6)';
-        ctx.fill();
-      }
-    }
-
-    function initParticles() {
-      particlesArray = [];
-      for (let i = 0; i < numberOfParticles; i++) {
-        particlesArray.push(new Particle());
-      }
-    }
-
-    function animateParticles() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particlesArray.forEach(p => {
-        p.update();
-        p.draw();
-      });
-      requestAnimationFrame(animateParticles);
-    }
-
-    initParticles();
-    animateParticles();
-
-    const mainCard = document.getElementById('mainCard');
-    const socialCard = document.getElementById('socialCard');
-    const platformsCard = document.getElementById('platformsCard');
-    const phraseCard = document.getElementById('phraseCard');
-
-    if (!isMobile && window.matchMedia('(hover: hover)').matches) {
-      document.addEventListener('mousemove', (e) => {
-        const x = (window.innerWidth / 2 - e.clientX) / 35;
-        const y = (window.innerHeight / 2 - e.clientY) / 35;
-        
-        // Различные коэффициенты смещения (глубина) создают невероятный 3D-эффект
-        if (mainCard) mainCard.style.transform = `translate(${x}px, ${y}px)`;
-        if (socialCard) socialCard.style.transform = `translate(${x * 1.2}px, ${y * 1.2}px)`;
-        if (platformsCard) platformsCard.style.transform = `translate(${x * 1.4}px, ${y * 1.4}px)`;
-        if (phraseCard) phraseCard.style.transform = `translate(${x * 1.3}px, ${y * 1.3}px)`;
-      });
-    }
-
-    // Тонкий гироскопический наклон для мобильных устройств
-    if (window.DeviceOrientationEvent && isMobile) {
-      window.addEventListener('deviceorientation', (e) => {
-        if (e.gamma === null) return;
-        const x = Math.max(-8, Math.min(8, e.gamma / 5));
-        const y = Math.max(-8, Math.min(8, (e.beta - 45) / 10));
-        
-        if (mainCard) mainCard.style.transform = `translate(${x}px, ${y}px)`;
-        if (socialCard) socialCard.style.transform = `translate(${x * 1.1}px, ${y * 1.1}px)`;
-        if (platformsCard) platformsCard.style.transform = `translate(${x * 1.2}px, ${y * 1.2}px)`;
-        if (phraseCard) phraseCard.style.transform = `translate(${x * 1.15}px, ${y * 1.15}px)`;
-      });
-    }
-
-    // === CARD TOGGLE (Скрытие всех карточек макета) ===
-    function toggleCard() {
-      const layoutContainer = document.getElementById('layoutContainer');
-      const bottomContainer = document.getElementById('bottomContainer');
-      const btn = document.getElementById('cardToggleBtn');
-      const label = document.getElementById('cardToggleLabel');
-      
-      const isHidden = layoutContainer.classList.toggle('layout-hidden');
-      if (bottomContainer) {
-        bottomContainer.classList.toggle('layout-hidden', isHidden);
-      }
-
-      if (isHidden) {
-        btn.firstChild.textContent = '👀 ';
-        label.textContent = 'Показать карточки';
-      } else {
-        btn.firstChild.textContent = '🙈 ';
-        label.textContent = 'Скрыть карточки';
-      }
-    }
-
-    const layoutContainer = document.getElementById('layoutContainer');
-    const bottomContainer = document.getElementById('bottomContainer');
-    const soundBtn = document.getElementById('soundToggleBtn');
+    const audioBtn = document.getElementById('audioBtn');
+    const audioIcon = document.getElementById('audioIcon');
+    const audioLabel = document.getElementById('audioLabel');
     const volumeSlider = document.getElementById('volumeSlider');
-    let lastActiveVolume = 0.5;
 
-    function applyVolumeToSources(volume) {
-      if (useSeparateAudio) {
-        bgVideo.volume = 0;
-        bgVideo.muted = true;
-        if (bgAudio) {
-          bgAudio.volume = volume;
-          bgAudio.muted = (volume === 0);
-        }
-      } else {
-        bgVideo.volume = volume;
-        bgVideo.muted = (volume === 0);
+    // Ленивая инициализация плеера — грузится только когда пользователь нажмет кнопку
+    function initPlayer() {
+      if (!mediaPlayer && MEDIA_SRC) {
+        mediaPlayer = new Audio(MEDIA_SRC);
+        mediaPlayer.loop = true;
+        mediaPlayer.volume = parseFloat(volumeSlider.value);
       }
     }
 
-    function enterSite() {
-      const overlay = document.getElementById('intro-overlay');
-      overlay.classList.add('fade-out');
-      
-      bgVideo.classList.remove('content-blur-state');
-      
-      if (layoutContainer) {
-        layoutContainer.classList.remove('content-blur-state');
-        layoutContainer.classList.add('content-ready-state');
-      }
-      if (bottomContainer) {
-        bottomContainer.classList.remove('content-blur-state');
-        bottomContainer.classList.add('content-ready-state');
-      }
+    function toggleAudio() {
+      initPlayer();
+      if (!mediaPlayer) return;
 
-      const initialVol = parseFloat(volumeSlider.value);
-      applyVolumeToSources(initialVol);
-
-      bgVideo.play().then(() => {
-        updateSoundUI(initialVol);
-      }).catch((err) => {
-        console.log("Autoplay blocked by browser for video.", err);
-      });
-
-      if (useSeparateAudio && bgAudio) {
-        bgAudio.play().then(() => {
-          updateSoundUI(initialVol);
-        }).catch((err) => {
-          console.log("Autoplay blocked by browser for separate audio.", err);
-          applyVolumeToSources(0);
-          updateSoundUI(0);
+      if (isPlaying) {
+        mediaPlayer.pause();
+        isPlaying = false;
+        audioIcon.textContent = '🔇';
+        audioLabel.textContent = 'Звук выкл';
+      } else {
+        mediaPlayer.play().then(() => {
+          isPlaying = true;
+          updateIcon(mediaPlayer.volume);
+          audioLabel.textContent = 'Играет';
+        }).catch(() => {
+          showToast('Файл звука не найден или заблокирован');
         });
       }
     }
 
     function changeVolume(val) {
-      const volume = parseFloat(val);
-      applyVolumeToSources(volume);
+      const vol = parseFloat(val);
+      initPlayer();
+      if (mediaPlayer) {
+        mediaPlayer.volume = vol;
+        if (vol > 0 && !isPlaying) {
+          mediaPlayer.play().then(() => {
+            isPlaying = true;
+            audioLabel.textContent = 'Играет';
+          }).catch(() => {});
+        }
+      }
+      if (isPlaying) {
+        updateIcon(vol);
+      }
+    }
+
+    function updateIcon(vol) {
+      if (vol === 0) audioIcon.textContent = '🔇';
+      else if (vol < 0.5) audioIcon.textContent = '🔉';
+      else audioIcon.textContent = '🔊';
+    }
+
+    // Функция быстрого копирования текста в буфер обмена
+    function copyText(text) {
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Скопировано: ${text}`);
+      } catch (err) {
+        showToast('Не удалось скопировать');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // Показ легкого уведомления
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+      toastText.textContent = message;
       
-      if (volume > 0) {
-        bgVideo.play().catch(() => {});
-        if (useSeparateAudio && bgAudio) {
-          bgAudio.play().catch(() => {});
-        }
-        lastActiveVolume = volume;
-      }
-      updateSoundUI(volume);
-    }
-
-    function toggleMute() {
-      const currentVolume = useSeparateAudio ? (bgAudio ? bgAudio.volume : 0) : bgVideo.volume;
-
-      if (currentVolume > 0) {
-        lastActiveVolume = currentVolume;
-        applyVolumeToSources(0);
-        volumeSlider.value = 0;
-        updateSoundUI(0);
-      } else {
-        applyVolumeToSources(lastActiveVolume);
-        volumeSlider.value = lastActiveVolume;
-        
-        bgVideo.play().catch(() => {});
-        if (useSeparateAudio && bgAudio) {
-          bgAudio.play().catch(() => {});
-        }
-        updateSoundUI(lastActiveVolume);
-      }
-    }
-
-    // === STREAMING_CHUNK: Updating the sound user interface icons dynamically... ===
-    function updateSoundUI(volume) {
-      if (volume === 0) {
-        soundBtn.textContent = '🔇';
-      } else if (volume < 0.4) {
-        soundBtn.textContent = '🔈';
-      } else if (volume < 0.7) {
-        soundBtn.textContent = '🔉';
-      } else {
-        soundBtn.textContent = '🔊';
-      }
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2500);
     }
   </script>
 </body>
