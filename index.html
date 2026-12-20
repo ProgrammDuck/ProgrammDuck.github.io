@@ -61,7 +61,7 @@
       object-fit: cover;
       z-index: -3;
       filter: brightness(0.55) saturate(1.1);
-      transition: filter 1s ease;
+      transition: filter 1s ease, opacity 0.5s ease;
     }
 
     .video-overlay {
@@ -139,7 +139,7 @@
       50% { transform: scale(1.03); box-shadow: 0 0 45px rgba(255, 213, 79, 0.25); }
     }
 
-    /* === STREAMING_CHUNK: Styling the controls container and audio interface... === */
+    /* === CONTROLS CONTAINER === */
     .controls-container {
       position: fixed;
       top: 1.25rem;
@@ -275,7 +275,6 @@
 
     .authorship-link:hover { border-color: var(--accent); }
 
-    /* === STREAMING_CHUNK: Constructing the layout columns & general cards with CSS flexbox order... === */
     /* === MULTI-COLUMN LAYOUT === */
     .layout {
       display: flex;
@@ -289,11 +288,9 @@
       max-width: 1240px;
       margin: 0 auto;
       position: relative;
-      /* Плавный переход при скрытии/показе */
       transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease, filter 1s ease;
     }
 
-    /* Скрываем контент размытием до захода на сайт */
     .content-blur-state {
       filter: blur(15px);
       pointer-events: none;
@@ -304,7 +301,6 @@
       pointer-events: auto;
     }
 
-    /* Анимация скрытия всего макета */
     .layout.layout-hidden, .bottom-container.layout-hidden {
       opacity: 0;
       transform: scale(0.9) translateY(20px) !important;
@@ -324,7 +320,6 @@
       transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s ease;
     }
 
-    /* Располагаем основную карточку посередине на десктопе с помощью flex order */
     #socialCard {
       flex: 1 1 340px;
       max-width: 380px;
@@ -348,7 +343,6 @@
       to { transform: scale(1); opacity: 1; }
     }
 
-    /* Заголовки для вынесенных колонок */
     .card-header-title {
       font-family: 'Syne', sans-serif;
       font-size: 1.15rem;
@@ -424,7 +418,6 @@
       line-height: 1.6;
     }
 
-    /* === STREAMING_CHUNK: Styling layout badges, tag lists and link items... === */
     /* === ABOUT ME BADGE === */
     .about-badge {
       background: linear-gradient(135deg, rgba(255,213,79,0.08) 0%, rgba(255,213,79,0.01) 100%);
@@ -585,7 +578,6 @@
       color: var(--border);
     }
 
-    /* === STREAMING_CHUNK: Styling the new bottom phrase card... === */
     /* === BOTTOM PHRASE CARD & CONTAINER === */
     .bottom-container {
       width: 100%;
@@ -677,10 +669,6 @@
       pointer-events: none;
     }
 
-    /* =======================================
-       STREAMING_CHUNK: Adding mobile responsive layouts and tablet media queries...
-       ======================================= */
-    
     /* Средние экраны и Планшеты (1024px - 1100px) */
     @media (max-width: 1100px) {
       .layout {
@@ -696,7 +684,7 @@
       #mainCard {
         flex: 1 1 100%;
         max-width: 100%;
-        order: 1; /* На средних экранах главная карточка идет первой сверху */
+        order: 1;
       }
 
       #socialCard {
@@ -736,25 +724,12 @@
         max-width: 100%;
       }
 
-      #mainCard {
-        order: 1;
-      }
+      #mainCard { order: 1; }
+      #socialCard { order: 2; }
+      #platformsCard { order: 3; }
 
-      #socialCard {
-        order: 2;
-      }
-
-      #platformsCard {
-        order: 3;
-      }
-
-      #phraseCard {
-        padding: 1.8rem 1.5rem;
-      }
-
-      .quote-text {
-        font-size: 0.95rem;
-      }
+      #phraseCard { padding: 1.8rem 1.5rem; }
+      .quote-text { font-size: 0.95rem; }
 
       .controls-container {
         top: 0.75rem;
@@ -767,31 +742,18 @@
         padding: 0.45rem 0.8rem;
       }
 
-      .volume-container {
-        padding: 0.35rem 0.7rem;
-      }
-
-      #volumeSlider {
-        width: 60px;
-      }
+      .volume-container { padding: 0.35rem 0.7rem; }
+      #volumeSlider { width: 60px; }
 
       .link-item {
         padding: 0.9rem 1rem;
         gap: 0.65rem;
       }
 
-      .link-item:hover {
-        transform: none;
-      }
+      .link-item:hover { transform: none; }
+      .link-item:active { transform: scale(0.98); }
 
-      .link-item:active {
-        transform: scale(0.98);
-      }
-
-      /* Отключаем параллакс перемещения на смартфонах */
-      .card {
-        transform: none !important;
-      }
+      .card { transform: none !important; }
 
       .authorship-left, .authorship-right {
         top: auto;
@@ -834,19 +796,9 @@
         align-items: flex-start;
       }
 
-      .layout, .bottom-container {
-        max-width: 440px;
-      }
-
-      .layout {
-        flex-direction: column;
-        align-items: center;
-      }
-
-      .card {
-        padding: 1.5rem;
-      }
-
+      .layout, .bottom-container { max-width: 440px; }
+      .layout { flex-direction: column; align-items: center; }
+      .card { padding: 1.5rem; }
       .avatar-wrap { margin-bottom: 0.75rem; }
       .avatar-wrap img { width: 70px; height: 70px; }
       .name { font-size: 1.3rem; }
@@ -862,9 +814,7 @@
         animation: none !important;
         transition: none !important;
       }
-      body::before, body::after {
-        animation: none !important;
-      }
+      body::before, body::after { animation: none !important; }
     }
   </style>
 </head>
@@ -884,8 +834,8 @@
     </div>
   </div>
 
-  <!-- Background video (src dynamically set via JS) -->
-  <video id="bg-video" class="content-blur-state" muted loop playsinline preload="auto">
+  <!-- Background video: убран атрибут loop, чтобы работало событие 'ended' для смены видео -->
+  <video id="bg-video" class="content-blur-state" muted playsinline preload="auto">
     <source src="" type="video/mp4">
   </video>
   <div class="video-overlay"></div>
@@ -905,11 +855,8 @@
 
   <div class="layout content-blur-state" id="layoutContainer">
     
-    <!-- ======================================= -->
-    <!-- COLUMN 1: MAIN MENU                     -->
-    <!-- ======================================= -->
+    <!-- COLUMN 1: MAIN MENU -->
     <div class="card" id="mainCard">
-
       <div class="avatar-wrap">
         <img src="Sources/avatar.jpg" alt="ProgrammDuck avatar" />
       </div>
@@ -950,10 +897,7 @@
       <div class="footer">© ProgrammDuck - 2026</div>
     </div><!-- /mainCard -->
 
-
-    <!-- ======================================= -->
-    <!-- COLUMN 2: SOCIAL                        -->
-    <!-- ======================================= -->
+    <!-- COLUMN 2: SOCIAL -->
     <div class="card" id="socialCard">
       <div class="card-header-title">💬 Social</div>
       
@@ -991,10 +935,7 @@
       </div>
     </div><!-- /socialCard -->
 
-
-    <!-- ======================================= -->
-    <!-- COLUMN 3: PLATFORMS                     -->
-    <!-- ======================================= -->
+    <!-- COLUMN 3: PLATFORMS -->
     <div class="card" id="platformsCard">
       <div class="card-header-title">🌍 Platforms</div>
       
@@ -1027,22 +968,14 @@
 
   </div><!-- /layoutContainer -->
 
-  <!-- ======================================= -->
-  <!-- BOTTOM SECTION: MY FAVORITE PHRASE      -->
-  <!-- ======================================= -->
+  <!-- BOTTOM SECTION: MY FAVORITE PHRASE -->
   <div class="bottom-container content-blur-state" id="bottomContainer">
     <div class="card" id="phraseCard">
       <div class="quote-icon">“</div>
-      
-      <!-- ==================================================== -->
-      <!-- РЕДАКТИРУЙТЕ ТЕКСТ ВАШЕЙ ФРАЗЫ И АВТОРА НИЖЕ 👇 -->
-      <!-- ==================================================== -->
       <blockquote class="quote-text">
         «Там правок на пять минут» - говорил я себе, но в этот момент упала база данных, а бэкапов никто не делал 💀
       </blockquote>
       <cite class="quote-author">— Один очень умный программист</cite>
-      <!-- ==================================================== -->
-      
     </div>
   </div>
 
@@ -1054,30 +987,87 @@
     // === НАСТРОЙКИ САЙТА (КОНФИГУРАЦИЯ) ===
     // ==========================================
 
-    // 1. Укажите путь к вашему фоновому видео:
-    const VIDEO_SRC = 'https://github.com/ProgrammDuck/ProgrammDuck.github.io/releases/download/1.0.0/MyVideo.mp4'; 
-    //onst VIDEO_SRC = 'Sources/MyVideo.mp4'; 
+    // 1. Список фоновых видео (будут воспроизводиться по очереди по кругу):
+    // Добавляйте сюда нужные ссылки или пути к файлам через запятую.
+    const VIDEO_LIST = [
+      'https://github.com/ProgrammDuck/ProgrammDuck.github.io/releases/download/1.0.0/Kuplinov.mp4',
+      'https://github.com/ProgrammDuck/ProgrammDuck.github.io/releases/download/1.0.0/MyVideo.mp4',
+      // 'https://github.com/ProgrammDuck/ProgrammDuck.github.io/releases/download/1.0.0/MyVideo2.mp4',
+      // 'Sources/MyVideo2.mp4',
+    ];
 
     // 2. Укажите путь к фоновому звуку:
-    // (Если оставить пустым или сделать равным VIDEO_SRC, звук будет идти из самого видео.
-    // Если указать путь/ссылку на аудиофайл — звук видео заглушится, и заиграет этот трек).
-    //const AUDIO_SRC = 'https://cdn1.deliciousoranges.com/s1/get/music/20250822/QKooK_-_Specnaz_79529390.mp3'; 
-    const AUDIO_SRC = ''
+    // (Если оставить пустым — звук будет идти из текущего видео.
+    // Если указать ссылку на аудиофайл — звук видео заглушится, и заиграет этот трек).
+    const AUDIO_SRC = '';
 
     // ==========================================
-    // === ИНИЦИАЛИЗАЦИЯ ВИДЕО И ЗВУКА ===
+    // === ИНИЦИАЛИЗАЦИЯ ПЛЕЙЛИСТА ВИДЕО И ЗВУКА ===
     // ==========================================
     const bgVideo = document.getElementById('bg-video');
-    
-    if (bgVideo) {
+    let currentVideoIndex = 0;
+
+    /**
+     * Загружает видео по индексу из VIDEO_LIST и, при необходимости, запускает его.
+     * @param {number} index - Индекс видео в массиве VIDEO_LIST
+     * @param {boolean} autoPlay - Запускать ли воспроизведение сразу после загрузки
+     */
+    function loadVideoByIndex(index, autoPlay = false) {
+      if (!bgVideo || VIDEO_LIST.length === 0) return;
+
+      // Зацикливаем индекс, чтобы после последнего видео снова шло первое
+      currentVideoIndex = index % VIDEO_LIST.length;
+      const src = VIDEO_LIST[currentVideoIndex];
+
       const sourceElement = bgVideo.querySelector('source');
       if (sourceElement) {
-        sourceElement.src = VIDEO_SRC;
+        sourceElement.src = src;
         bgVideo.load();
+      } else {
+        bgVideo.src = src;
+        bgVideo.load();
+      }
+
+      if (autoPlay) {
+        // Применяем текущую громкость перед запуском следующего ролика
+        const currentVol = parseFloat(document.getElementById('volumeSlider').value);
+        applyVolumeToSources(currentVol);
+        bgVideo.play().catch((err) => {
+          console.log('Не удалось автоматически запустить следующее видео:', err);
+        });
       }
     }
 
-    const useSeparateAudio = AUDIO_SRC && AUDIO_SRC !== VIDEO_SRC;
+    // Загружаем первое видео из списка при старте страницы
+    loadVideoByIndex(0, false);
+
+    // Слушаем событие окончания текущего видео и переключаем на следующее
+    if (bgVideo) {
+      bgVideo.addEventListener('ended', () => {
+        if (VIDEO_LIST.length > 1) {
+          // Плавно затемняем перед сменой, чтобы переход выглядел аккуратнее
+          bgVideo.style.opacity = '0';
+          setTimeout(() => {
+            loadVideoByIndex(currentVideoIndex + 1, true);
+            bgVideo.style.opacity = '1';
+          }, 300);
+        } else {
+          // Если в списке только одно видео — просто перезапускаем его по кругу
+          bgVideo.currentTime = 0;
+          bgVideo.play().catch(() => {});
+        }
+      });
+
+      // На случай ошибки загрузки одного из видео — автоматически переходим к следующему
+      bgVideo.addEventListener('error', () => {
+        if (VIDEO_LIST.length > 1) {
+          console.warn('Ошибка загрузки видео, пробую следующее:', VIDEO_LIST[currentVideoIndex]);
+          loadVideoByIndex(currentVideoIndex + 1, true);
+        }
+      });
+    }
+
+    const useSeparateAudio = Boolean(AUDIO_SRC);
     let bgAudio = null;
 
     if (useSeparateAudio) {
@@ -1086,6 +1076,9 @@
       bgAudio.preload = 'auto';
     }
 
+    // ==========================================
+    // === ЧАСТИЦЫ НА ФОНЕ ===
+    // ==========================================
     const canvas = document.getElementById('particles');
     const ctx = canvas.getContext('2d');
 
@@ -1145,6 +1138,9 @@
     initParticles();
     animateParticles();
 
+    // ==========================================
+    // === ПАРАЛЛАКС КАРТОЧЕК ===
+    // ==========================================
     const mainCard = document.getElementById('mainCard');
     const socialCard = document.getElementById('socialCard');
     const platformsCard = document.getElementById('platformsCard');
@@ -1155,7 +1151,6 @@
         const x = (window.innerWidth / 2 - e.clientX) / 35;
         const y = (window.innerHeight / 2 - e.clientY) / 35;
         
-        // Различные коэффициенты смещения (глубина) создают невероятный 3D-эффект
         if (mainCard) mainCard.style.transform = `translate(${x}px, ${y}px)`;
         if (socialCard) socialCard.style.transform = `translate(${x * 1.2}px, ${y * 1.2}px)`;
         if (platformsCard) platformsCard.style.transform = `translate(${x * 1.4}px, ${y * 1.4}px)`;
@@ -1163,7 +1158,6 @@
       });
     }
 
-    // Тонкий гироскопический наклон для мобильных устройств
     if (window.DeviceOrientationEvent && isMobile) {
       window.addEventListener('deviceorientation', (e) => {
         if (e.gamma === null) return;
@@ -1198,6 +1192,9 @@
       }
     }
 
+    // ==========================================
+    // === УПРАВЛЕНИЕ ВХОДОМ И ГРОМКОСТЬЮ ===
+    // ==========================================
     const layoutContainer = document.getElementById('layoutContainer');
     const bottomContainer = document.getElementById('bottomContainer');
     const soundBtn = document.getElementById('soundToggleBtn');
@@ -1287,7 +1284,6 @@
       }
     }
 
-    // === STREAMING_CHUNK: Updating the sound user interface icons dynamically... ===
     function updateSoundUI(volume) {
       if (volume === 0) {
         soundBtn.textContent = '🔇';
